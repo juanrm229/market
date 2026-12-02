@@ -1,8 +1,8 @@
 /* DATA DEMO — 100% sintetis. Bentuk & alur meniru spreadsheet asli, tetapi nama,
    harga, koefisien dan client semuanya karangan. Dipakai bila kredensial Google
    belum diisi, supaya repo publik tidak memuat data perusahaan. */
-import { rng, roundTo, type Rng } from "./rng";
-import { addMonths, slugify } from "../parse";
+import { rng, roundTo, type Rng } from "./rng.ts";
+import { addMonths, slugify } from "../parse.ts";
 import type {
   CalibrationShip,
   EstimateArchive,

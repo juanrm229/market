@@ -40,7 +40,7 @@ export function IntegrationMap({ counts, modes }: { counts: Record<Key, number>;
             return (
               <g key={i}>
                 <path d={d} fill="none" stroke={e.back ? "var(--accent-fg)" : "var(--ink-3)"} strokeWidth={1.5} className="flow" markerEnd={`url(#${e.back ? "arr2" : "arr"})`} />
-                <text x={e.d && !e.back ? 742 : mx} y={e.d && !e.back ? (e.from[1] < 150 ? 96 : 212) : my} textAnchor={e.d && !e.back ? "end" : "middle"} fontSize={10.5} fill={e.back ? "var(--accent-fg)" : "var(--ink-3)"}>{e.label}</text>
+                <text x={e.d && !e.back ? 745 : mx} y={e.d && !e.back ? (e.from[1] < 150 ? 104 : 200) : my} textAnchor="middle" fontSize={10.5} stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" fill={e.back ? "var(--accent-fg)" : "var(--ink-3)"}>{e.label}</text>
               </g>
             );
           })}

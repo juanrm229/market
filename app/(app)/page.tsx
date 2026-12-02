@@ -70,7 +70,7 @@ async function Content({ f, email }: { f: Flags; email: string }) {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Tile glow className="relative h-[440px] overflow-hidden !p-0 xl:col-span-8">
           <YardMap ships={ships} />
-          <div className="pointer-events-none absolute right-4 top-4 flex gap-2">
+          <div className="pointer-events-none absolute right-4 top-4 hidden gap-2 sm:flex">
             <span className="chip bg-[var(--surface-glass)] backdrop-blur"><span className="h-2 w-2 rounded-full bg-[rgb(var(--glow))]" />{ships.filter((s) => s.status === "dock").length} di dock</span>
             <span className="chip bg-[var(--surface-glass)] backdrop-blur">{ships.filter((s) => s.status === "sandar").length} sandar</span>
           </div>

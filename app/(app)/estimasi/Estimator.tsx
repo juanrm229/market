@@ -79,7 +79,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
   const margin = tawar ? 1 - hppTotal.total / tawar : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
       {/* ═══════════ PANEL INPUT ═══════════ */}
       <div className="no-print xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto scroll-thin xl:pr-1">
         <InputPanel input={input} set={set} reset={() => setInput(DEFAULT_INPUT)} res={res} />
@@ -87,8 +87,8 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
 
       {/* ═══════════ HASIL ═══════════ */}
       <div className="min-w-0 space-y-4">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-          <Tile glow className="lg:col-span-3" no="TOTAL PENAWARAN · BELUM PPN" title={res.judul}>
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-5">
+          <Tile glow className="2xl:col-span-3" no="TOTAL PENAWARAN · BELUM PPN" title={res.judul}>
             <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
               <div>
                 <div className="text-[12px] text-ink-2">Harga acuan</div>
@@ -118,7 +118,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
             </div>
           </Tile>
 
-          <Tile className="lg:col-span-2" no="SIMULASI NEGOSIASI" title={hpp ? "Harga tawar vs minimum & HPP" : "Harga tawar vs batas minimum"}>
+          <Tile className="2xl:col-span-2" no="SIMULASI NEGOSIASI" title={hpp ? "Harga tawar vs minimum & HPP" : "Harga tawar vs batas minimum"}>
             <label className="flex items-center justify-between text-[12.5px] text-ink-2">
               Diskon dari acuan <span className="num font-mono text-ink">{diskon.toFixed(1)}%</span>
             </label>
@@ -144,8 +144,8 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           </Tile>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-          <Tile className="lg:col-span-3" no="01 — LUASAN" title="Luasan lambung (m²)" source="staff">
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-5">
+          <Tile className="2xl:col-span-3" no="01 — LUASAN" title="Luasan lambung (m²)" source="staff">
             <ShipDiagram input={deferred} res={res} />
             <div className="mt-3 overflow-x-auto scroll-thin">
               <table className="dt w-full min-w-[520px]">
@@ -163,7 +163,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
             </div>
           </Tile>
 
-          <Tile className="lg:col-span-2" no="02 — VOLUME LAIN" title="Volume turunan model" source="staff">
+          <Tile className="2xl:col-span-2" no="02 — VOLUME LAIN" title="Volume turunan model" source="staff">
             <div className="grid grid-cols-2 gap-2.5">
               <Vol k="Hari di dock" v={res.volume.hariDock} u="hari" d={`P25–P75: ${res.volume.hariLo}–${res.volume.hariHi}`} />
               <Vol k="Hari sandar" v={res.volume.hariSandar} u="hari" d={input.hariSandar !== null ? "input" : "median RB"} />
@@ -188,7 +188,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           </Tile>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
           <Tile no="04 — SKENARIO REPLATING" title="Anggaran wajar sebelum survey / UT">
             <table className="dt w-full">
               <thead><tr><th>Skenario</th><th className="text-right">kg</th><th className="text-right">Replating</th><th className="text-right">Total</th></tr></thead>

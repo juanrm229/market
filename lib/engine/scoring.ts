@@ -2,7 +2,7 @@
    Di mode LIVE hasil dibaca langsung dari sheet; fungsi ini dipakai untuk mode demo
    dan simulator "what-if" di halaman Client 360. */
 import type { ClientScore, PipelineShip, Project } from "../types";
-import { addMonths, daysBetween, slugify } from "../parse";
+import { addMonths, daysBetween, slugify } from "../parse.ts";
 
 export const LEVELS = [
   { level: "STRATEGIC", min: 4.0, strict: true, color: "var(--c-strategic)", treat: "Priority service & dedicated account manager, ToP fleksibel, prioritas slot docking, minta referral." },
