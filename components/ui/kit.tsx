@@ -152,14 +152,16 @@ export function LadderLegend() {
   );
 }
 
-/* ───────── kelompok biaya HPP ───────── */
+/* ───────── kelompok biaya HPP ─────────
+   Urutan warna divalidasi (validate_palette) untuk permukaan terang #f6f3ea & gelap #0e1923.
+   Segmen juga punya pemisah, legenda berlabel + persen, dan ikon per grup (pengkodean sekunder). */
 export const GROUPS: Record<string, { color: string; icon: IconName; order: number }> = {
   "Tenaga kerja": { color: "var(--s1)", icon: "helmet", order: 1 },
-  Consumable: { color: "var(--s2)", icon: "rod", order: 2 },
-  "Alat & energi": { color: "var(--s3)", icon: "bolt", order: 3 },
-  Material: { color: "var(--s4)", icon: "plate", order: 4 },
-  "Jasa vendor": { color: "var(--s7)", icon: "box", order: 5 },
-  Overhead: { color: "var(--s5)", icon: "building", order: 6 },
+  Consumable: { color: "var(--s5)", icon: "rod", order: 2 },
+  "Alat & energi": { color: "var(--s6)", icon: "bolt", order: 3 },
+  Material: { color: "var(--s7)", icon: "plate", order: 4 },
+  "Jasa vendor": { color: "var(--s4)", icon: "box", order: 5 },
+  Overhead: { color: "var(--s3)", icon: "building", order: 6 },
   Depresiasi: { color: "var(--s8)", icon: "gauge", order: 7 },
 };
 export const groupOf = (k: string) => GROUPS[k] ?? { color: "var(--ink-3)", icon: "layers" as IconName, order: 99 };

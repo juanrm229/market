@@ -67,8 +67,8 @@ export function HppExplorer({ jobs }: { jobs: JobRow[] }) {
       key: "lad", header: "Tangga harga", width: "184px",
       render: (j) => <PriceLadder hpp={j.hpp} min={j.minimum} buka={j.buka} acuan={j.acuan} capLo={j.bersaing} capHi={j.batasAtas} rb={j.rb} />,
     },
-    { key: "d", header: "Δ HPP draf", width: "92px", align: "right", sort: (j) => j.hppDelta, render: (j) => <Delta v={j.hppDelta} /> },
-    { key: "st", header: "Status", width: "150px", render: (j) => <StatusChip status={j.status} /> },
+    { key: "d", header: "Δ vs baseline", width: "92px", align: "right", sort: (j) => j.hppDelta, render: (j) => <Delta v={j.hppDelta} /> },
+    { key: "st", header: "Status", width: "250px", render: (j) => <StatusChip status={j.status} /> },
   ];
 
   return (
@@ -78,13 +78,13 @@ export function HppExplorer({ jobs }: { jobs: JobRow[] }) {
           <Icon name="search" size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kode, pekerjaan, spesifikasi…" className="input w-72 pl-8" aria-label="Cari pekerjaan" />
         </div>
-        <Chips value={flag} onChange={setFlag} options={[{ v: "ALL", label: "Semua", n: jobs.length }, { v: "TINJAU", label: "Perlu tinjau", n: nReview }, { v: "BERUBAH", label: "Berubah di draf", n: nChanged }]} />
+        <Chips value={flag} onChange={setFlag} options={[{ v: "ALL", label: "Semua", n: jobs.length }, { v: "TINJAU", label: "Perlu tinjau", n: nReview }, { v: "BERUBAH", label: "Bergeser vs baseline", n: nChanged }]} />
       </FilterBar>
       <div className="mb-3 flex flex-wrap gap-1.5">
         <Chips value={cat} onChange={setCat} options={[{ v: "ALL", label: "Semua kategori" }, ...cats.map(([c, n]) => ({ v: c, label: c, n }))]} />
       </div>
       <div className="mb-2"><LadderLegend /></div>
-      <VirtualTable rows={rows} columns={cols} rowKey={(j) => j.kode} onRowClick={pick} height={640} rowHeight={56} minWidth={1080} initialSort={{ key: "kode", dir: "asc" }} empty="Tidak ada pekerjaan yang cocok dengan filter." />
+      <VirtualTable rows={rows} columns={cols} rowKey={(j) => j.kode} onRowClick={pick} height={640} rowHeight={56} minWidth={1180} initialSort={{ key: "kode", dir: "asc" }} empty="Tidak ada pekerjaan yang cocok dengan filter." />
       <p className="mt-2 text-[12px] text-ink-3">{fmt.n(rows.length)} dari {fmt.n(jobs.length)} pekerjaan · semua harga belum PPN</p>
 
       {open && (
@@ -113,7 +113,7 @@ export function HppExplorer({ jobs }: { jobs: JobRow[] }) {
                 {open.keyakinan && <Chip>keyakinan {open.keyakinan}</Chip>}
                 {open.rb ? <Chip tone="info">median pasar {fmt.n(open.rb)} · {open.nRb} data</Chip> : null}
                 {open.hppDelta !== null && Math.abs(open.hppDelta) > 0.0005 && (
-                  <span className="inline-flex items-center gap-1.5 text-ink-2">HPP draf vs dasar <Delta v={open.hppDelta} /> <span className="mono text-ink-3">({fmt.n(open.hppBase)} → {fmt.n(open.hpp)})</span></span>
+                  <span className="inline-flex items-center gap-1.5 text-ink-2">HPP vs baseline Kalkulator <Delta v={open.hppDelta} /> <span className="mono text-ink-3">({fmt.n(open.hppBase)} → {fmt.n(open.hpp)})</span></span>
                 )}
               </div>
               <PriceLadder hpp={open.hpp} min={open.minimum} buka={open.buka} acuan={open.acuan} capLo={open.bersaing} capHi={open.batasAtas} rb={open.rb} width={560} height={34} className="w-full" />

@@ -43,7 +43,8 @@
   --s8: #ec4647;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
   --paper: #091119;
   --plate: #0e1923;

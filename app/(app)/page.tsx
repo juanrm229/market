@@ -71,8 +71,8 @@ async function Data({ v }: { v: Viewer }) {
 
         <div className="space-y-5">
           {costView && (
-            <Plate no="Papan draf" title="Pergeseran harga acuan" action={<Link href="/harga-jual" className="text-[12px] font-medium text-accent hover:underline">Semua →</Link>}>
-              {movers.length === 0 ? <p className="text-[13px] text-ink-3">Draf identik dengan hitungan dasar Kalkulator HPP.</p> : (
+            <Plate no="Papan draf" title="Pergeseran acuan vs baseline" action={<Link href="/harga-jual" className="text-[12px] font-medium text-accent hover:underline">Semua →</Link>}>
+              {movers.length === 0 ? <p className="text-[13px] text-ink-3">Harga acuan sama dengan baseline Kalkulator HPP.</p> : (
                 <ul className="divide-y divide-rule">
                   {movers.map((j) => (
                     <li key={j.kode} className="flex items-center gap-2 py-2 text-[13px]">

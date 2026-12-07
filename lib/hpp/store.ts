@@ -155,13 +155,17 @@ async function readLive(): Promise<Omit<StoreData, "mode" | "error">> {
 }
 
 export async function getStoreData(): Promise<StoreData> {
-  "use cache";
-  cacheLife("panel");
-  cacheTag("store");
   if (!live()) {
     const m = mem();
     return { mode: "demo", params: [...m.params], resources: [...m.resources], periods: [...m.periods], accurate: [...m.accurate] };
   }
+  return getStoreDataCached();
+}
+
+async function getStoreDataCached(): Promise<StoreData> {
+  "use cache";
+  cacheLife("panel");
+  cacheTag("store");
   try {
     return { mode: "live", ...(await readLive()) };
   } catch (e) {
@@ -171,10 +175,17 @@ export async function getStoreData(): Promise<StoreData> {
 }
 
 export async function getPublished(periodId: string): Promise<PublishedRow[]> {
+  if (!live()) {
+    const m = mem();
+    return m.published.filter((r) => r.periode === periodId);
+  }
+  return getPublishedCached(periodId);
+}
+
+async function getPublishedCached(periodId: string): Promise<PublishedRow[]> {
   "use cache";
   cacheLife("panel");
   cacheTag("store");
-  if (!live()) return mem().published.filter((r) => r.periode === periodId);
   const [rows] = await batchGet("panel", ["'HARGA TERBIT'!A2:H"]);
   return rows
     .filter((x) => str(x[0]) === periodId)
@@ -182,10 +193,17 @@ export async function getPublished(periodId: string): Promise<PublishedRow[]> {
 }
 
 export async function getParamLog(limit = 120): Promise<LogRow[]> {
+  if (!live()) {
+    const m = mem();
+    return [...m.log].reverse().slice(0, limit);
+  }
+  return getParamLogCached(limit);
+}
+
+async function getParamLogCached(limit = 120): Promise<LogRow[]> {
   "use cache";
   cacheLife("panel");
   cacheTag("store");
-  if (!live()) return [...mem().log].reverse().slice(0, limit);
   const [rows] = await batchGet("panel", ["'PARAMETER LOG'!A2:H"]);
   return rows
     .filter((x) => str(x[0]))
@@ -195,10 +213,17 @@ export async function getParamLog(limit = 120): Promise<LogRow[]> {
 }
 
 export async function getArchive(limit = 300): Promise<ArchiveRow[]> {
+  if (!live()) {
+    const m = mem();
+    return [...m.archive].reverse().slice(0, limit);
+  }
+  return getArchiveCached(limit);
+}
+
+async function getArchiveCached(limit = 300): Promise<ArchiveRow[]> {
   "use cache";
   cacheLife("panel");
   cacheTag("store");
-  if (!live()) return [...mem().archive].reverse().slice(0, limit);
   const [rows] = await batchGet("panel", ["'ARSIP ESTIMASI'!A2:O"]);
   return rows
     .filter((x) => str(x[0]))

@@ -64,7 +64,7 @@ export default function LoginPage() {
 function LinesPlan() {
   const stations = Array.from({ length: 21 }, (_, i) => i);
   return (
-    <svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 h-full w-full" aria-hidden>
+    <svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" className="absolute inset-x-0 top-0 h-[62%] w-full" aria-hidden>
       <g fill="none" stroke="var(--ink)" strokeOpacity={0.22} strokeWidth={1}>
         {stations.map((i) => (
           <line key={i} x1={60 + i * 34} x2={60 + i * 34} y1={70} y2={300} strokeOpacity={i % 5 === 0 ? 0.4 : 0.16} />

@@ -14,7 +14,7 @@ export const SITE_PARAMS: ParamDef[] = [
   {
     key: "MARKUP_MATERIAL",
     label: "Markup harga jual material ke pelanggan",
-    group: "Harga jual material",
+    group: "HARGA JUAL MATERIAL",
     unit: "%",
     jenis: "KEBIJAKAN",
     note: "Harga jual material = harga beli terbaru × (1 + markup), dibulatkan ke atas per Rp 100. Sebelum PPN.",

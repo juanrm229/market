@@ -1,10 +1,10 @@
-import { getCtx } from "@/lib/hpp/service";
+import { getCtx, getPublishedState } from "@/lib/hpp/service";
 import { TitleBlock } from "@/components/ui/kit";
 
 /** Kotak keterangan gambar di dasar tiap lembar: periode, set parameter, sumber, sinkron. */
 export async function AppTitleBlock() {
   const c = await getCtx();
-  const active = [...c.store.periods].reverse().find((p) => p.status === "BERLAKU");
+  const active = (await getPublishedState(c)).active;
   const changed = c.store.params.length;
   const when = new Date(c.engine.loadedAt + 7 * 3600_000).toISOString().slice(11, 16);
   return (

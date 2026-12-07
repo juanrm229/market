@@ -53,7 +53,7 @@ export function ConsumableBoard({ rows, canEdit, canSync, accurateReady, lastSyn
     { key: "man", header: "Manual", width: "112px", align: "right", sort: (r) => r.manual, render: (r) => <span className="mono text-ink-2">{fmt.n(r.manual)}</span> },
     { key: "diff", header: "Selisih", width: "88px", align: "right", sort: (r) => r.diff, render: (r) => <Delta v={r.diff} /> },
     { key: "date", header: "Tgl faktur", width: "100px", render: (r) => <span className="mono text-[11.5px] text-ink-3">{fmt.dateShort(serialToIsoLite(r.liveDate))}</span> },
-    { key: "st", header: "Status", width: "148px", sort: (r) => r.state, render: (r) => <Chip tone={TONE[r.state]} icon={ICON[r.state]}>{r.state.toLowerCase()}</Chip> },
+    { key: "st", header: "Status", width: "176px", sort: (r) => r.state, render: (r) => <Chip tone={TONE[r.state]} icon={ICON[r.state]}>{r.state.toLowerCase()}</Chip> },
   ];
 
   return (
@@ -67,7 +67,7 @@ export function ConsumableBoard({ rows, canEdit, canSync, accurateReady, lastSyn
 
       <div className="mt-4 flex flex-wrap items-center gap-3 border border-rule-2 bg-plate px-4 py-3">
         <Icon name="cloud" size={22} className="text-sea" />
-        <div className="min-w-0 flex-1 text-[13px]">
+        <div className="min-w-0 flex-1 basis-[240px] text-[13px]">
           <b>Tarik harga terbaru dari Accurate</b>
           <div className="text-[12px] text-ink-3">{accurateReady ? "Membaca faktur pembelian terbaru per barang referensi; harga tanpa PPN, setelah diskon." : "Token API Accurate belum diisi (ACCURATE_API_TOKEN & ACCURATE_SIGNATURE_SECRET). Harga memakai nilai manual/sheet."}</div>
         </div>
@@ -87,7 +87,7 @@ export function ConsumableBoard({ rows, canEdit, canSync, accurateReady, lastSyn
           </div>
           <Chips value={state} onChange={setState} options={[{ v: "ALL", label: "Semua", n: rows.length }, ...Object.entries(counts).map(([k, n]) => ({ v: k, label: k.toLowerCase(), n }))]} />
         </FilterBar>
-        <VirtualTable rows={list} columns={cols} rowKey={(r) => r.code} onRowClick={setSel} height={620} rowHeight={54} minWidth={1060} initialSort={{ key: "c", dir: "asc" }} empty="Tidak ada consumable yang cocok." />
+        <VirtualTable rows={list} columns={cols} rowKey={(r) => r.code} onRowClick={setSel} height={620} rowHeight={54} minWidth={1100} initialSort={{ key: "c", dir: "asc" }} empty="Tidak ada consumable yang cocok." />
         <p className="mt-2 text-[12px] text-ink-3">{list.length} consumable · harga per satuan beli, belum PPN</p>
       </div>
       {sel && <Editor key={sel.code} r={sel} canEdit={canEdit} onClose={() => setSel(null)} />}

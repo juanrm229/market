@@ -155,12 +155,16 @@ export interface PublishedState {
 export async function getPublishedState(c: Ctx): Promise<PublishedState> {
   let periods = c.store.periods;
   if (!periods.length && c.store.mode === "demo") {
-    // mode demo: periode awal dari harga dasar agar Staff langsung bisa memakai
-    const base = baseSnapshot(c);
-    await publishPeriod(
-      { id: "DH-2026-12 Rev.00", mulai: "2026-12-01", disetujui: "Lead Marketing (demo)", oleh: "sistem", catatan: "Periode awal data demo", markup: 0.15 },
-      toPublishRows(base.jobs),
-    );
+    // mode demo: periode awal dari harga dasar agar Staff langsung bisa memakai (sekali, aman dari panggilan paralel)
+    const slot = globalThis as unknown as { __hppSeed?: Promise<void> };
+    slot.__hppSeed ??= (async () => {
+      const base = baseSnapshot(c);
+      await publishPeriod(
+        { id: "DH-2026-12 Rev.00", mulai: "2026-12-01", disetujui: "Lead Marketing (demo)", oleh: "sistem", catatan: "Periode awal data demo", markup: 0.15 },
+        toPublishRows(base.jobs),
+      ).catch(() => {});
+    })();
+    await slot.__hppSeed;
     periods = (await getStoreData()).periods;
   }
   const active = [...periods].reverse().find((p) => p.status === "BERLAKU") ?? null;
