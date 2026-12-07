@@ -1,8 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 import type { LogEntry } from "@/lib/panel";
-import { Tile } from "@/components/ui/primitives";
+import { Search, Tile } from "@/components/ui/compat";
 import { VirtualTable } from "@/components/ui/VirtualTable";
 
 const TONE: Record<string, string> = {
@@ -21,9 +20,9 @@ export function LogTable({ logs }: { logs: LogEntry[] }) {
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input className="input !rounded-full pl-10" placeholder="Cari email atau detail…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input pl-10" placeholder="Cari email atau detail…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <select className="input !w-auto !rounded-full" value={aksi} onChange={(e) => setAksi(e.target.value)} aria-label="Jenis aksi">
+        <select className="input !w-auto " value={aksi} onChange={(e) => setAksi(e.target.value)} aria-label="Jenis aksi">
           <option value="all">Semua aksi</option>
           {kinds.map((k) => <option key={k}>{k}</option>)}
         </select>

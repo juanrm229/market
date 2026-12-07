@@ -1,32 +1,33 @@
-/* Level pengguna & hak akses. Sumber kebenaran default; matriks di sheet AKSES
-   (MNB Control Panel) dapat menimpanya, kecuali SUPERADMIN yang selalu penuh. */
+/* Level pengguna & hak akses. Matriks di sheet AKSES (MNB Control Panel) dapat menimpa default
+   ini, kecuali SUPERADMIN yang selalu penuh. */
 
 export const ROLES = ["STAFF", "KOMERSIL", "LEAD MARKETING", "SUPERADMIN"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_META: Record<Role, { label: string; desc: string; color: string }> = {
-  STAFF: { label: "Staff", desc: "Estimasi & workload, harga jual, material terbaru", color: "var(--s1)" },
-  KOMERSIL: { label: "Komersil", desc: "+ client intelligence, pipeline, input project", color: "var(--s3)" },
-  "LEAD MARKETING": { label: "Lead Marketing", desc: "+ HPP, harga beli & vendor, persetujuan harga", color: "var(--s4)" },
-  SUPERADMIN: { label: "Superadmin", desc: "Akses penuh + pengguna, matriks akses, integrasi", color: "var(--s5)" },
+  STAFF: { label: "Staff", desc: "Estimasi & harga jual terbit", color: "var(--s1)" },
+  KOMERSIL: { label: "Komersil", desc: "+ HPP, parameter & consumable (ubah)", color: "var(--s3)" },
+  "LEAD MARKETING": { label: "Lead Marketing", desc: "+ terbitkan harga jual", color: "var(--s4)" },
+  SUPERADMIN: { label: "Superadmin", desc: "Akses penuh + pengguna & integrasi", color: "var(--s5)" },
 };
 
 export const PERMS = [
   { key: "beranda.lihat", label: "Membuka beranda", modul: "Umum" },
-  { key: "estimasi.pakai", label: "Membuat estimasi & rincian biaya RB", modul: "Estimasi" },
-  { key: "estimasi.simpan", label: "Menyimpan estimasi ke arsip", modul: "Estimasi" },
+  { key: "estimasi.pakai", label: "Membuat estimasi & rincian biaya", modul: "Estimasi" },
+  { key: "estimasi.simpan", label: "Menyimpan estimasi ke riwayat", modul: "Estimasi" },
+  { key: "estimasi.draf", label: "Estimasi dengan harga draf (parameter aktif)", modul: "Estimasi" },
   { key: "estimasi.hpp", label: "Melihat HPP & margin di estimasi", modul: "Estimasi" },
-  { key: "arsip.milik", label: "Arsip estimasi milik sendiri", modul: "Arsip" },
-  { key: "arsip.semua", label: "Semua arsip estimasi", modul: "Arsip" },
-  { key: "harga.jual", label: "Database harga jual (minimum & acuan)", modul: "Database" },
-  { key: "harga.hpp", label: "Database HPP, markup & pembanding pasar", modul: "Database" },
-  { key: "material.jual", label: "Harga jual material terbaru", modul: "Material" },
-  { key: "material.beli", label: "Harga beli, vendor, faktur & stok", modul: "Material" },
-  { key: "klien.lihat", label: "Client Intelligence & Client 360", modul: "Client" },
-  { key: "pipeline.lihat", label: "Pipeline docking", modul: "Client" },
-  { key: "project.input", label: "Input project baru", modul: "Client" },
-  { key: "approval.ajukan", label: "Mengajukan harga di bawah minimum", modul: "Persetujuan" },
-  { key: "approval.putuskan", label: "Memutuskan harga di bawah minimum", modul: "Persetujuan" },
+  { key: "arsip.milik", label: "Riwayat estimasi milik sendiri", modul: "Estimasi" },
+  { key: "arsip.semua", label: "Semua riwayat estimasi", modul: "Estimasi" },
+  { key: "hpp.lihat", label: "Database HPP & rincian komponen", modul: "HPP" },
+  { key: "parameter.lihat", label: "Melihat parameter HPP & harga jual", modul: "HPP" },
+  { key: "parameter.ubah", label: "Mengubah parameter (terapkan ke draf)", modul: "HPP" },
+  { key: "consumable.lihat", label: "Melihat consumable & harga Accurate", modul: "HPP" },
+  { key: "consumable.ubah", label: "Mengubah consumable (kunci manual, referensi)", modul: "HPP" },
+  { key: "accurate.sinkron", label: "Menarik harga dari API Accurate", modul: "HPP" },
+  { key: "harga.jual", label: "Harga jual terbit (jasa & material)", modul: "Harga jual" },
+  { key: "harga.draf", label: "Melihat harga jual draf & selisih ke terbit", modul: "Harga jual" },
+  { key: "harga.terbit", label: "Menerbitkan periode harga jual", modul: "Harga jual" },
   { key: "panel.log", label: "Log aktivitas", modul: "Control panel" },
   { key: "panel.integrasi", label: "Status sumber data & sinkron", modul: "Control panel" },
   { key: "panel.pengguna", label: "Mengelola pengguna", modul: "Control panel" },
@@ -34,9 +35,13 @@ export const PERMS = [
 ] as const;
 export type Perm = (typeof PERMS)[number]["key"];
 
-const STAFF: Perm[] = ["beranda.lihat", "estimasi.pakai", "estimasi.simpan", "arsip.milik", "harga.jual", "material.jual", "approval.ajukan"];
-const KOMERSIL: Perm[] = [...STAFF, "arsip.semua", "klien.lihat", "pipeline.lihat", "project.input"];
-const LEAD: Perm[] = [...KOMERSIL, "estimasi.hpp", "harga.hpp", "material.beli", "approval.putuskan", "panel.log", "panel.integrasi"];
+const STAFF: Perm[] = ["beranda.lihat", "estimasi.pakai", "estimasi.simpan", "arsip.milik", "harga.jual"];
+const KOMERSIL: Perm[] = [
+  ...STAFF,
+  "estimasi.draf", "estimasi.hpp", "arsip.semua", "hpp.lihat", "parameter.lihat", "parameter.ubah",
+  "consumable.lihat", "consumable.ubah", "accurate.sinkron", "harga.draf",
+];
+const LEAD: Perm[] = [...KOMERSIL, "harga.terbit", "panel.log", "panel.integrasi"];
 
 export const DEFAULT_MATRIX: Record<Role, Perm[]> = {
   STAFF,
@@ -67,14 +72,13 @@ export interface Viewer extends SessionUser {
   perms: Perm[];
 }
 
-/** Menu → izin yang dibutuhkan. */
+/** Menu → izin yang dibutuhkan. `icon` = nama ikon di components/icons. */
 export const NAV = [
-  { href: "/", label: "Beranda", hint: "Ringkasan sesuai level", icon: "LayoutGrid", group: "Utama", perm: "beranda.lihat" },
-  { href: "/estimasi", label: "Estimasi & Workload", hint: "Volume → harga terbit → RB", icon: "Ship", group: "Kerja", perm: "estimasi.pakai" },
-  { href: "/arsip", label: "Arsip Estimasi", hint: "Riwayat & kalibrasi", icon: "Archive", group: "Kerja", perm: "arsip.milik" },
-  { href: "/harga-jasa", label: "Database Harga", hint: "Harga jual minimum & acuan", icon: "Receipt", group: "Database", perm: "harga.jual" },
-  { href: "/material", label: "Material Terbaru", hint: "Harga material & perubahan", icon: "Package", group: "Database", perm: "material.jual" },
-  { href: "/klien", label: "Client Intelligence", hint: "Skor, level, RFM", icon: "Users", group: "Client", perm: "klien.lihat" },
-  { href: "/pipeline", label: "Pipeline Docking", hint: "Kapal jatuh tempo", icon: "Radar", group: "Client", perm: "pipeline.lihat" },
-  { href: "/panel", label: "Control Panel", hint: "Pengguna, akses, persetujuan, log", icon: "ShieldCheck", group: "Sistem", perm: "approval.ajukan" },
+  { href: "/", label: "Beranda", hint: "Papan harga & ringkasan", icon: "plan", group: "Utama", perm: "beranda.lihat" },
+  { href: "/estimasi", label: "Estimasi", hint: "Volume → harga → rincian biaya", icon: "hull", group: "Harga", perm: "estimasi.pakai" },
+  { href: "/hpp", label: "HPP", hint: "Database, rincian & dampak", icon: "layers", group: "Harga", perm: "hpp.lihat" },
+  { href: "/parameter", label: "Parameter", hint: "Solar, upah, indeks, margin", icon: "dials", group: "Harga", perm: "parameter.lihat" },
+  { href: "/consumable", label: "Consumable", hint: "Harga Accurate & kunci manual", icon: "rod", group: "Harga", perm: "consumable.lihat" },
+  { href: "/harga-jual", label: "Harga Jual", hint: "Daftar terbit: jasa & material", icon: "tag", group: "Harga", perm: "harga.jual" },
+  { href: "/panel", label: "Control Panel", hint: "Pengguna, akses, log, integrasi", icon: "anchor", group: "Sistem", perm: "panel.log" },
 ] as const;

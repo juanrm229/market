@@ -1,34 +1,26 @@
-import { getMaterialData, getScoringData, getStaffData, getStaffMaterial } from "@/lib/data";
 import { getViewer } from "@/lib/session";
+import { getCtx, getPublishedState, paramViews } from "@/lib/hpp/service";
 
 export interface SearchIndex {
-  materials: { key: string; k: string; n: string; h: number }[];
   jobs: { k: string; n: string; s: string; a: number }[];
-  clients: { s: string; n: string; l: string; f: number }[];
-  ships: { k: string; n: string; c: string; s: string; d: string }[];
+  consumables: { c: string; n: string; u: string; p: number | null }[];
+  params: { k: string; n: string; g: string }[];
 }
 
-/** Indeks pencarian ⌘K — isinya disaring sesuai level akses pengguna. */
+/** Indeks pencarian ⌘K — isinya disaring sesuai level akses. */
 export async function GET() {
   const v = await getViewer();
   if (!v) return Response.json({ error: "unauthorized" }, { status: 401 });
   const has = (p: string) => v.perms.includes(p as never);
-  const body: SearchIndex = { materials: [], jobs: [], clients: [], ships: [] };
-  if (has("harga.jual")) {
-    const s = await getStaffData();
-    body.jobs = s.published.map((x) => ({ k: x.kode, n: x.pekerjaan, s: x.spesifikasi || x.kategori, a: x.acuan }));
+  const out: SearchIndex = { jobs: [], consumables: [], params: [] };
+  const c = await getCtx();
+  if (has("hpp.lihat")) {
+    out.jobs = c.snap.jobs.map((j) => ({ k: j.kode, n: j.pekerjaan, s: j.spesifikasi || j.kategori, a: j.acuan ?? 0 }));
+  } else if (has("harga.jual")) {
+    const pub = await getPublishedState(c);
+    out.jobs = pub.rows.map((r) => ({ k: r.kode, n: r.pekerjaan, s: r.spesifikasi || r.kategori, a: r.acuan }));
   }
-  if (has("material.beli")) {
-    const m = await getMaterialData();
-    body.materials = m.materials.map((x) => ({ key: x.key, k: x.kode, n: x.nama, h: x.harga }));
-  } else if (has("material.jual")) {
-    const m = await getStaffMaterial();
-    body.materials = m.materials.map((x) => ({ key: x.key, k: x.kode, n: x.nama, h: x.harga }));
-  }
-  if (has("klien.lihat") || has("pipeline.lihat")) {
-    const sc = await getScoringData();
-    if (has("klien.lihat")) body.clients = sc.clients.map((c) => ({ s: c.slug, n: c.client, l: c.level, f: c.final }));
-    if (has("pipeline.lihat")) body.ships = sc.pipeline.map((p) => ({ k: p.kodeKapal, n: p.kapal, c: p.client, s: p.slug, d: p.prediksi }));
-  }
-  return Response.json(body, { headers: { "Cache-Control": "private, no-store" } });
+  if (has("consumable.lihat")) out.consumables = c.snap.resources.filter((r) => !r.derived).map((r) => ({ c: r.code, n: r.name, u: r.unitBase, p: r.perBase }));
+  if (has("parameter.lihat")) out.params = paramViews(c).map((p) => ({ k: p.key, n: p.label, g: p.group }));
+  return Response.json(out, { headers: { "Cache-Control": "private, no-store" } });
 }

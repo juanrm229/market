@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { Toaster } from "sonner";
+import "@fontsource-variable/big-shoulders-display";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "MNB Yard OS", template: "%s · MNB Yard OS" },
-  description: "Satu pintu untuk estimasi docking, harga terbit, HPP, harga material Accurate dan intelijen client PT Meranti Nusa Bahari.",
+  title: { default: "MNB · Acuan Harga", template: "%s · MNB" },
+  description: "Acuan harga galangan PT Meranti Nusa Bahari: estimasi docking, HPP dengan parameter yang dapat diubah, consumable dari Accurate, dan harga jual terbit.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0c110d" },
-    { media: "(prefers-color-scheme: light)", color: "#eef0ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#091119" },
+    { media: "(prefers-color-scheme: light)", color: "#e8e4d8" },
   ],
 };
 
@@ -21,13 +23,13 @@ const themeScript = `try{var t=localStorage.getItem('mnb-theme');document.docume
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="id" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh font-sans">
         {children}
-        <Toaster position="bottom-right" richColors closeButton />
+        <Toaster position="bottom-right" richColors closeButton toastOptions={{ style: { borderRadius: 2, fontFamily: "var(--font-sans)" } }} />
       </body>
     </html>
   );

@@ -1,9 +1,7 @@
 "use client";
-import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { useSearchParams } from "next/navigation";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { animate, motion } from "motion/react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, Copy, Download, Plus, Printer, RotateCcw, Save, Search, Trash2 } from "lucide-react";
 import {
   BLASTING, DEFAULT_INPUT, JENIS_KAPAL, KLASIFIKASI, KONDISI, SKENARIO, SURVEY, WAKTU,
   estimate, priceIndex, type EstimateInput, type EstimateResult,
@@ -11,15 +9,33 @@ import {
 import type { PublishedPrice, WorkloadModel } from "@/lib/types";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { Meter, StatusPill, Tile } from "@/components/ui/primitives";
-import { requestApproval, saveEstimate } from "@/app/actions";
+import { Icon, type IconName } from "@/components/icons/Icon";
+import { Chip, Meter, Plate } from "@/components/ui/kit";
+import { saveEstimate } from "@/app/actions";
+
+/* pembungkus kecil agar markup lama tetap ringkas */
+const ic = (name: IconName) => function I({ className, style }: { className?: string; style?: React.CSSProperties }) { return <Icon name={name} size={16} className={className} {...(style ? {} : {})} />; };
+const AlertTriangle = ic("warn");
+const CheckCircle2 = ic("check");
+const Copy = ic("copy");
+const Download = ic("download");
+const Plus = ic("plus");
+const Printer = ic("print");
+const RotateCcw = ic("reset");
+const Save = ic("save");
+const Search = ic("search");
+const Trash2 = ic("trash");
+
+function Tile({ no, title, action, children, className }: { no?: string; title?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode; className?: string; glow?: boolean; source?: unknown }) {
+  return <Plate no={no} title={title} action={action} className={className}>{children}</Plate>;
+}
 
 interface Props {
   published: PublishedPrice[];
   model: WorkloadModel;
   hpp: Record<string, number> | null;
   periodId: string;
-  canRequest: boolean;
+  withHpp?: boolean;
 }
 
 const JENIS_ALIAS: Record<string, EstimateInput["jenis"]> = {
@@ -28,33 +44,11 @@ const JENIS_ALIAS: Record<string, EstimateInput["jenis"]> = {
   "accommodation work barge": "AWB / Accommodation barge", "crane barge": "Crane / Split barge (CB)",
 };
 
-export function Estimator(props: Props) {
-  return (
-    <Suspense fallback={null}>
-      <EstimatorInner {...props} />
-    </Suspense>
-  );
-}
-
-function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) {
-  const params = useSearchParams();
+export function Estimator({ published, model, hpp, periodId }: Props) {
   const [input, setInput] = useState<EstimateInput>(DEFAULT_INPUT);
-  const [diskon, setDiskon] = useState(0);
   const prices = useMemo(() => priceIndex(published), [published]);
   const deferred = useDeferredValue(input);
   const res = useMemo(() => estimate(deferred, model, prices), [deferred, model, prices]);
-
-  // Prefill dari pipeline / client 360 (?kapal=&owner=&jenis=)
-  useEffect(() => {
-    const kapal = params.get("kapal");
-    if (!kapal) return;
-    const jenisRaw = (params.get("jenis") ?? "").toLowerCase();
-    const exact = JENIS_KAPAL.find((j) => j.label.toLowerCase() === jenisRaw)?.label;
-    const jenis = exact ?? JENIS_ALIAS[jenisRaw] ?? (kapal.startsWith("BG") ? "Tongkang / Barge (BG)" : kapal.startsWith("OB") ? "Oil Barge (OB)" : "Tugboat (TB)");
-    const barge = jenis !== "Tugboat (TB)";
-    setInput((i) => ({ ...i, namaKapal: kapal, owner: params.get("owner") ?? "", jenis, ...(barge ? { L: 76.2, B: 22, D: 4.9 } : {}) }));
-    toast.info(`Data ${kapal} diisi dari pipeline. Lengkapi L, B, D sesuai surat ukur.`);
-  }, [params]);
 
   const set = <K extends keyof EstimateInput>(k: K, v: EstimateInput[K]) => setInput((i) => ({ ...i, [k]: v }));
 
@@ -74,9 +68,8 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
     return { total, missing };
   }, [res.lines, hpp]);
 
-  const tawar = res.total.acuan * (1 - diskon / 100);
-  const belowMin = tawar < res.total.minimum - 1;
-  const margin = tawar ? 1 - hppTotal.total / tawar : 0;
+  const margin = res.total.acuan ? 1 - hppTotal.total / res.total.acuan : 0;
+  const marginMin = res.total.minimum ? 1 - hppTotal.total / res.total.minimum : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
@@ -111,35 +104,29 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
               {res.seksi.map((s) => (
                 <div key={s.nama} className="flex items-center gap-3 text-[12.5px]">
                   <span className="w-40 shrink-0 text-ink-2">{s.nama}</span>
-                  <Meter value={s.acuan} max={Math.max(1, res.total.acuan)} color="var(--accent)" />
+                  <Meter value={s.acuan} max={Math.max(1, res.total.acuan)} tone="var(--accent)" />
                   <span className="num w-32 shrink-0 text-right">{fmt.rp(s.acuan)}</span>
                 </div>
               ))}
             </div>
           </Tile>
 
-          <Tile className="2xl:col-span-2" no="SIMULASI NEGOSIASI" title={hpp ? "Harga tawar vs minimum & HPP" : "Harga tawar vs batas minimum"}>
-            <label className="flex items-center justify-between text-[12.5px] text-ink-2">
-              Diskon dari acuan <span className="num font-mono text-ink">{diskon.toFixed(1)}%</span>
-            </label>
-            <input type="range" min={0} max={25} step={0.5} value={diskon} onChange={(e) => setDiskon(+e.target.value)} className="mt-2 w-full accent-[var(--accent)]" aria-label="Diskon" />
-            <div className="num mt-3 text-[26px] font-semibold tracking-tight">{fmt.rp(tawar)}</div>
-            <div className="mt-2">
-              {belowMin ? (
-                <StatusPill tone="bad">Di bawah minimum {fmt.rpc(res.total.minimum - tawar)} — wajib persetujuan Lead Marketing</StatusPill>
-              ) : (
-                <StatusPill tone="good">Di atas harga minimum (ruang {fmt.rpc(tawar - res.total.minimum)})</StatusPill>
-              )}
+          <Tile className="2xl:col-span-2" no="PATOKAN HARGA" title={hpp ? "Acuan, minimum & HPP" : "Acuan & batas minimum"}>
+            <div className="space-y-2.5 text-[13px]">
+              <div className="flex justify-between"><span className="text-ink-2">Harga acuan</span><b className="num">{fmt.rp(res.total.acuan)}</b></div>
+              <div className="flex justify-between"><span className="text-ink-2">Batas minimum</span><b className="num text-accent">{fmt.rp(res.total.minimum)}</b></div>
+              <div className="flex justify-between"><span className="text-ink-2">Ruang acuan → minimum</span><span className="num">{fmt.rp(res.total.acuan - res.total.minimum)}</span></div>
             </div>
+            <p className="mt-3 text-[12px] leading-relaxed text-ink-3">Harga di bawah minimum tidak untuk ditawarkan. Perubahan harga dilakukan lewat periode baru yang diterbitkan Lead Marketing.</p>
             {hpp && (
-              <div className="mt-4 rounded-2xl bg-surface-2 p-3 text-[12.5px]">
+              <div className="mt-4 border border-rule-2 bg-plate-2 p-3 text-[12.5px]">
                 <div className="flex justify-between text-ink-2"><span>Estimasi HPP</span><span className="num text-ink">{fmt.rp(hppTotal.total)}</span></div>
-                <div className="mt-1 flex justify-between text-ink-2"><span>Margin kotor</span><span className={cn("num font-semibold", margin < 0.15 ? "text-bad" : "text-good")}>{fmt.pct(margin, false)}</span></div>
-                <Meter className="mt-2" value={Math.max(0, margin)} max={0.6} color={margin < 0.15 ? "var(--bad)" : "var(--good)"} />
+                <div className="mt-1 flex justify-between text-ink-2"><span>Margin di harga acuan</span><span className={cn("num font-semibold", margin < 0.15 ? "text-bad" : "text-good")}>{fmt.pct(margin, false)}</span></div>
+                <div className="mt-1 flex justify-between text-ink-2"><span>Margin di harga minimum</span><span className={cn("num font-semibold", marginMin < 0.05 ? "text-bad" : "text-ink")}>{fmt.pct(marginMin, false)}</span></div>
+                <Meter className="mt-2" value={Math.max(0, margin)} max={0.6} tone={margin < 0.15 ? "var(--bad)" : "var(--good)"} />
                 {hppTotal.missing > 0 && <div className="mt-2 text-[11px] text-ink-3">{hppTotal.missing} item harga pasar RB belum punya HPP — memakai harga minimum sebagai proksi.</div>}
               </div>
             )}
-            {belowMin && canRequest && <RequestApproval res={res} input={input} tawar={tawar} />}
             <Actions res={res} input={input} hppTotal={hpp ? hppTotal.total : null} />
           </Tile>
         </div>
@@ -148,7 +135,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           <Tile className="2xl:col-span-3" no="01 — LUASAN" title="Luasan lambung (m²)" source="staff">
             <ShipDiagram input={deferred} res={res} />
             <div className="mt-3 overflow-x-auto scroll-thin">
-              <table className="dt w-full min-w-[520px]">
+              <table className="tbl w-full min-w-[520px]">
                 <thead><tr><th>Area</th><th className="text-right">Dipakai</th><th className="text-right">Standar RB</th><th className="text-right">Geometris</th><th className="text-right">Rentang wajar</th></tr></thead>
                 <tbody className="num">
                   <AreaRow c="var(--s1)" label="Bottom / bawah air" a={res.luas.bottom.pakai} b={res.luas.bottom.rb} g={res.luas.bottom.geo} r={`${fmt.n(res.luas.bottom.lo)} – ${fmt.n(res.luas.bottom.hi)}`} />
@@ -174,7 +161,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
               <Vol k="Listrik & security" v={res.volume.listrik} u="hari" d="dock + sandar" />
               <Vol k="Model" v={res.coef.n} u="proyek" d={`${res.grup} · deviasi ${fmt.pct(res.coef.mape, false)}`} />
             </div>
-            <div className={cn("mt-3 flex items-start gap-2 rounded-xl border p-3 text-[12.5px]", res.cekDimensi.ok ? "border-line text-ink-2" : "border-[color-mix(in_oklab,var(--warn)_40%,transparent)] text-ink")}>
+            <div className={cn("mt-3 flex items-start gap-2 border p-3 text-[12.5px]", res.cekDimensi.ok ? "border-rule text-ink-2" : "border-[color-mix(in_oklab,var(--warn)_40%,transparent)] text-ink")}>
               {res.cekDimensi.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-good" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--warn)" }} />}
               <span><b>{res.cekDimensi.ok ? "OK" : "PERINGATAN"}:</b> {res.cekDimensi.pesan}</span>
             </div>
@@ -190,7 +177,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
 
         <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
           <Tile no="04 — SKENARIO REPLATING" title="Anggaran wajar sebelum survey / UT">
-            <table className="dt w-full">
+            <table className="tbl w-full">
               <thead><tr><th>Skenario</th><th className="text-right">kg</th><th className="text-right">Replating</th><th className="text-right">Total</th></tr></thead>
               <tbody className="num">
                 {res.skenario.map((s, i) => {
@@ -216,7 +203,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           <Tile no="05 — PROYEK RIIL TERMIRIP" title="Cek skala dengan data kalibrasi RB" source="staff">
             <div className="space-y-2.5">
               {res.mirip.map((m) => (
-                <div key={m.kapal} className="rounded-xl border border-line p-3">
+                <div key={m.kapal} className="border border-rule p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[13.5px] font-medium">{m.kapal}</span>
                     <span className="num shrink-0 font-mono text-[11.5px] text-ink-3">{fmt.n1(m.L)} × {fmt.n1(m.B)} × {fmt.n2(m.D)}</span>
@@ -233,7 +220,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           </Tile>
 
           <Tile no="06 — BEBAN KERJA B&P" title="Luas riil × norma kerja">
-            <table className="dt w-full">
+            <table className="tbl w-full">
               <thead><tr><th>Aktivitas</th><th className="text-right">Luas riil</th><th className="text-right">Hari-regu</th><th className="text-right">Orang-hari</th></tr></thead>
               <tbody className="num">
                 {res.workload.map((w) => (
@@ -246,7 +233,7 @@ function EstimatorInner({ published, model, hpp, periodId, canRequest }: Props) 
           </Tile>
 
           <Tile no="07 — KEBUTUHAN BAHAN" title="Luas riil × norma pakai">
-            <table className="dt w-full">
+            <table className="tbl w-full">
               <thead><tr><th>Bahan</th><th className="text-right">Kuantitas</th><th>Sat</th><th>Penyedia</th></tr></thead>
               <tbody className="num">
                 {res.bahan.map((b) => (
@@ -268,10 +255,10 @@ function InputPanel({ input, set, reset, res }: { input: EstimateInput; set: <K 
       <Tile no="1 — DATA KAPAL" title="Identitas & dimensi" action={<button className="btn !p-1.5" onClick={reset} title="Reset"><RotateCcw className="h-3.5 w-3.5" /></button>}>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Nama kapal" span>
-            <input className="input input-yellow" value={input.namaKapal} onChange={(e) => set("namaKapal", e.target.value.toUpperCase())} />
+            <input className="input input-sig" value={input.namaKapal} onChange={(e) => set("namaKapal", e.target.value.toUpperCase())} />
           </Field>
           <Field label="Owner / perusahaan" span>
-            <input className="input input-yellow" value={input.owner} onChange={(e) => set("owner", e.target.value)} placeholder="opsional" />
+            <input className="input input-sig" value={input.owner} onChange={(e) => set("owner", e.target.value)} placeholder="opsional" />
           </Field>
           <Field label="Jenis kapal" span hint={`Model ${res.grup}`}>
             <Select value={input.jenis} options={JENIS_KAPAL.map((j) => j.label)} onChange={(v) => set("jenis", v as EstimateInput["jenis"])} />
@@ -354,7 +341,7 @@ function LinesTable({ res }: { res: EstimateResult }) {
   const groups = res.seksi.map((s) => ({ ...s, lines: res.lines.filter((l) => l.seksi === s.nama) }));
   return (
     <div className="overflow-x-auto scroll-thin">
-      <table className="dt w-full min-w-[860px]">
+      <table className="tbl w-full min-w-[860px]">
         <thead>
           <tr>
             <th className="w-8">No</th><th>Uraian pekerjaan</th><th className="text-right">Volume</th><th>Sat</th><th>Kode</th>
@@ -365,7 +352,7 @@ function LinesTable({ res }: { res: EstimateResult }) {
           {groups.map((g) => (
             <SeksiRows key={g.nama} g={g} />
           ))}
-          <tr className="text-[14px] font-semibold [&>td]:border-t-2 [&>td]:border-line-2">
+          <tr className="text-[14px] font-semibold [&>td]:border-t-2 [&>td]:border-rule-2">
             <td /><td>TOTAL PENAWARAN</td><td /><td /><td /><td /><td />
             <td className="text-right">{fmt.rp(res.total.acuan)}</td>
             <td className="text-right">{fmt.rp(res.total.minimum)}</td>
@@ -381,7 +368,7 @@ function SeksiRows({ g }: { g: EstimateResult["seksi"][number] & { lines: Estima
   return (
     <>
       <tr>
-        <td colSpan={9} className="!bg-surface-2 !py-2 text-[12px] font-semibold tracking-wide text-ink-2">
+        <td colSpan={9} className="!bg-plate-2 !py-2 text-[12px] font-semibold tracking-wide text-ink-2">
           {g.nama.toUpperCase()}
           <span className="float-right font-mono">{fmt.rp(g.acuan)}</span>
         </td>
@@ -421,12 +408,12 @@ function ExtraPicker({ published, extra, onChange }: { published: PublishedPrice
     [ql, published],
   );
   return (
-    <div className="no-print mt-4 rounded-2xl border border-dashed border-line-2 p-4">
+    <div className="no-print mt-4 border border-dashed border-rule-2 p-4">
       <div className="mb-2 text-[12.5px] font-medium">IV. Tambah pekerjaan lain dari repair list</div>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
         <input
-          className="input input-yellow pl-9"
+          className="input input-sig pl-9"
           placeholder="Cari kode / pekerjaan… mis. propeller, valve, PP-"
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
@@ -434,18 +421,18 @@ function ExtraPicker({ published, extra, onChange }: { published: PublishedPrice
           onBlur={() => setTimeout(() => setOpen(false), 150)}
         />
         {open && results.length > 0 && (
-          <ul className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-line-2 bg-surface p-1 shadow-2xl scroll-thin">
+          <ul className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto border border-rule-2 bg-plate p-1 shadow-2xl scroll-thin">
             {results.map((p) => (
               <li key={p.kode}>
                 <button
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-surface-3"
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-[13px] hover:bg-plate-3"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => { onChange([...extra, { kode: p.kode, volume: 1 }]); setQ(""); setOpen(false); }}
                 >
                   <span className="font-mono text-[11.5px] text-ink-3">{p.kode}</span>
                   <span className="min-w-0 flex-1 truncate">{p.pekerjaan}{p.spesifikasi && <span className="text-ink-3"> — {p.spesifikasi}</span>}</span>
                   <span className="num shrink-0 text-ink-2">{fmt.rp(p.acuan)}/{p.satuan}</span>
-                  <Plus className="h-4 w-4 text-accent-fg" />
+                  <Plus className="h-4 w-4 text-accent" />
                 </button>
               </li>
             ))}
@@ -461,7 +448,7 @@ function ExtraPicker({ published, extra, onChange }: { published: PublishedPrice
               <input
                 type="number" min={0} step={0.5} value={e.volume}
                 onChange={(ev) => onChange(extra.map((x, j) => (j === i ? { ...x, volume: Number(ev.target.value) || 0 } : x)))}
-                className="input input-yellow num !w-24 !py-1 text-right" aria-label="Volume"
+                className="input input-sig num !w-24 !py-1 text-right" aria-label="Volume"
               />
               <button className="btn !p-1.5" onClick={() => onChange(extra.filter((_, j) => j !== i))} aria-label="Hapus"><Trash2 className="h-3.5 w-3.5" /></button>
             </li>
@@ -483,7 +470,6 @@ function Actions({ res, input, hppTotal }: { res: EstimateResult; input: Estimat
         acuan: res.total.acuan, minimum: res.total.minimum, hpp: hppTotal,
       });
       if (!r.ok) toast.error(r.message);
-      else if (r.demo) toast.warning(r.message);
       else toast.success(r.message);
     });
   const csv = () => {
@@ -502,39 +488,12 @@ function Actions({ res, input, hppTotal }: { res: EstimateResult; input: Estimat
   };
   return (
     <div className="no-print mt-4 space-y-2">
-      <button className="btn btn-primary w-full" onClick={save} disabled={pending}><Save className="h-4 w-4" />{pending ? "Menyimpan…" : "Simpan ke arsip estimasi"}</button>
+      <button className="btn btn-accent w-full" onClick={save} disabled={pending}><Save className="h-4 w-4" />{pending ? "Menyimpan…" : "Simpan ke arsip estimasi"}</button>
       <div className="grid grid-cols-3 gap-2">
         <button className="btn !px-2 !text-[12.5px]" onClick={() => window.print()}><Printer className="h-4 w-4" />Cetak</button>
         <button className="btn !px-2 !text-[12.5px]" onClick={csv}><Download className="h-4 w-4" />CSV</button>
         <button className="btn !px-2 !text-[12.5px]" onClick={copy}><Copy className="h-4 w-4" />Salin</button>
       </div>
-    </div>
-  );
-}
-
-function RequestApproval({ res, input, tawar }: { res: EstimateResult; input: EstimateInput; tawar: number }) {
-  const [open, setOpen] = useState(false);
-  const [alasan, setAlasan] = useState("");
-  const [pending, start] = useTransition();
-  const send = () =>
-    start(async () => {
-      const r = await requestApproval({ kapal: input.namaKapal || "KAPAL BARU", owner: input.owner, jenis: input.jenis, acuan: res.total.acuan, minimum: res.total.minimum, diajukan: Math.round(tawar), alasan });
-      if (!r.ok) toast.error(r.message);
-      else { toast.success(r.message); setOpen(false); setAlasan(""); }
-    });
-  return (
-    <div className="no-print mt-3 rounded-2xl border border-[color-mix(in_oklab,var(--warn)_45%,transparent)] p-3">
-      {!open ? (
-        <button className="btn w-full !text-[12.5px]" onClick={() => setOpen(true)}>Ajukan persetujuan ke Lead Marketing</button>
-      ) : (
-        <div className="space-y-2">
-          <textarea className="input min-h-20 !text-[13px]" placeholder="Alasan harga di bawah minimum (pembanding galangan, client repeat, dsb.)" value={alasan} onChange={(e) => setAlasan(e.target.value)} />
-          <div className="flex gap-2">
-            <button className="btn flex-1" onClick={() => setOpen(false)}>Batal</button>
-            <button className="btn btn-primary flex-1" onClick={send} disabled={pending}>{pending ? "Mengirim…" : "Kirim pengajuan"}</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -567,11 +526,11 @@ function ShipDiagram({ input, res }: { input: EstimateInput; res: EstimateResult
         <motion.rect initial={false} animate={{ y: yDeck, height: yWl - yDeck }} x={0} width={W} fill="var(--s2)" fillOpacity={0.8} />
       </g>
       <path d={hull} fill="none" stroke="var(--ink-2)" strokeWidth={1.5} />
-      {bwH > 0 && <rect x={x0 + 4} y={yDeck - bwH} width={len - 8} height={bwH} fill="var(--s3)" fillOpacity={0.85} rx={2} />}
+      {bwH > 0 && <rect x={x0 + 4} y={yDeck - bwH} width={len - 8} height={bwH} fill="var(--s3)" fillOpacity={0.85} />}
       {tug && (
-        <g fill="var(--surface-3)" stroke="var(--ink-3)">
-          <rect x={x0 + len * 0.42} y={yDeck - bwH - 30} width={len * 0.26} height={30} rx={4} />
-          <rect x={x0 + len * 0.48} y={yDeck - bwH - 46} width={len * 0.13} height={16} rx={3} />
+        <g fill="var(--plate-3)" stroke="var(--ink-3)">
+          <rect x={x0 + len * 0.42} y={yDeck - bwH - 30} width={len * 0.26} height={30} />
+          <rect x={x0 + len * 0.48} y={yDeck - bwH - 46} width={len * 0.13} height={16} />
         </g>
       )}
       {input.deck && <rect x={x0 + 6} y={yDeck - 3} width={len - 12} height={3} fill="var(--s4)" />}
@@ -611,7 +570,7 @@ function AnimatedRp({ value }: { value: number }) {
 
 function MiniKV({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div className="rounded-xl border border-line bg-[color-mix(in_oklab,var(--surface-2)_60%,transparent)] px-3 py-2">
+    <div className="border border-rule bg-[color-mix(in_oklab,var(--surface-2)_60%,transparent)] px-3 py-2">
       <div className="text-[11px] text-ink-3">{k}</div>
       <div className={cn("num truncate font-medium", mono && "font-mono text-[12px]")}>{v}</div>
     </div>
@@ -620,7 +579,7 @@ function MiniKV({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
 
 function Vol({ k, v, u, d, dec }: { k: string; v: number; u: string; d: string; dec?: boolean }) {
   return (
-    <div className="rounded-xl border border-line p-3">
+    <div className="border border-rule p-3">
       <div className="text-[11.5px] text-ink-3">{k}</div>
       <div className="num mt-0.5 text-[20px] font-semibold leading-tight">{dec ? fmt.n1(v) : fmt.n(v)} <span className="text-[12px] font-normal text-ink-3">{u}</span></div>
       <div className="mt-0.5 truncate text-[11px] text-ink-3" title={d}>{d}</div>
@@ -631,7 +590,7 @@ function Vol({ k, v, u, d, dec }: { k: string; v: number; u: string; d: string; 
 function AreaRow({ label, a, b, g, r, c }: { label: string; a: number; b?: number; g?: number; r: string; c?: string }) {
   return (
     <tr>
-      <td className="font-sans"><span className="inline-flex items-center gap-2">{c && <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: c }} />}{label}</span></td>
+      <td className="font-sans"><span className="inline-flex items-center gap-2">{c && <span className="h-2.5 w-2.5" style={{ background: c }} />}{label}</span></td>
       <td className="text-right font-semibold">{fmt.n(a)}</td>
       <td className="text-right text-ink-2">{b !== undefined ? fmt.n(b) : ""}</td>
       <td className="text-right text-ink-2">{g !== undefined ? fmt.n(g) : ""}</td>
@@ -643,7 +602,7 @@ function AreaRow({ label, a, b, g, r, c }: { label: string; a: number; b?: numbe
 function Field({ label, children, span, hint }: { label: string; children: React.ReactNode; span?: boolean; hint?: string }) {
   return (
     <label className={cn("block", span && "col-span-2")}>
-      <span className="mb-1 flex items-center justify-between text-[11.5px] font-medium text-ink-2">
+      <span className="mono mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-ink-3">
         {label}
         {hint && <span className="font-mono text-[10px] text-ink-3">{hint}</span>}
       </span>
@@ -663,7 +622,7 @@ function NumField({ label, value, onChange, step = 1, placeholder, span }: { lab
     <Field label={label} span={span}>
       <input
         inputMode="decimal"
-        className="input input-yellow num"
+        className="input input-sig num"
         value={text}
         placeholder={placeholder}
         step={step}
@@ -683,7 +642,7 @@ function NumField({ label, value, onChange, step = 1, placeholder, span }: { lab
 
 function Select({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
   return (
-    <select className="input input-yellow appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8" value={value} onChange={(e) => onChange(e.target.value)}
+    <select className="input input-sig appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8" value={value} onChange={(e) => onChange(e.target.value)}
       style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a3' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
@@ -692,10 +651,10 @@ function Select({ value, options, onChange }: { value: string; options: string[]
 
 function Segmented({ value, options, labels, onChange }: { value: string; options: string[]; labels?: string[]; onChange: (v: string) => void }) {
   return (
-    <div className="grid rounded-xl border border-line-2 bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div className="grid border border-rule-2 bg-plate-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map((o, i) => (
-        <button key={o} type="button" onClick={() => onChange(o)} className={cn("relative rounded-lg px-2 py-1.5 text-[12.5px] transition", value === o ? "text-accent-ink" : "text-ink-2 hover:text-ink")}>
-          {value === o && <motion.span layoutId={`seg-${options.join()}`} className="absolute inset-0 rounded-lg bg-accent" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+        <button key={o} type="button" onClick={() => onChange(o)} className={cn("relative px-2 py-1.5 text-[12.5px] transition", value === o ? "text-paper" : "text-ink-2 hover:text-ink")}>
+          {value === o && <motion.span layoutId={`seg-${options.join()}`} className="absolute inset-0 bg-accent" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
           <span className="relative">{labels?.[i] ?? o}</span>
         </button>
       ))}
@@ -705,10 +664,10 @@ function Segmented({ value, options, labels, onChange }: { value: string; option
 
 function Toggle({ label, checked, onChange, span }: { label: string; checked: boolean; onChange: (v: boolean) => void; span?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("flex items-center justify-between gap-2 rounded-xl border border-line-2 bg-surface-2 px-3 py-2 text-left text-[12.5px]", span && "col-span-2")}>
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("flex items-center justify-between gap-2 border border-rule-2 bg-plate-2 px-3 py-2 text-left text-[12.5px]", span && "col-span-2")}>
       <span className={checked ? "text-ink" : "text-ink-3"}>{label}</span>
-      <span className={cn("relative h-5 w-9 shrink-0 rounded-full transition", checked ? "bg-accent" : "bg-surface-3")}>
-        <motion.span className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow" animate={{ left: checked ? 18 : 2 }} transition={{ type: "spring", stiffness: 600, damping: 35 }} />
+      <span className={cn("relative h-5 w-9 shrink-0 border border-rule-2 transition", checked ? "bg-accent" : "bg-plate-3")}>
+        <motion.span className="absolute top-0.5 h-3.5 w-3.5 bg-white shadow" animate={{ left: checked ? 18 : 1 }} transition={{ type: "spring", stiffness: 600, damping: 35 }} />
       </span>
     </button>
   );

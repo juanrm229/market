@@ -2,10 +2,9 @@
 import { Fragment, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Lock, RotateCcw, Save } from "lucide-react";
 import { DEFAULT_MATRIX, PERMS, ROLES, ROLE_META, type Matrix, type Perm, type Role } from "@/lib/rbac";
 import { saveAccessMatrix } from "@/app/actions";
-import { Tile } from "@/components/ui/primitives";
+import { Lock, RotateCcw, Save, Tile } from "@/components/ui/compat";
 import { cn } from "@/lib/cn";
 
 export function AccessMatrix({ initial }: { initial: Matrix }) {
@@ -35,7 +34,7 @@ export function AccessMatrix({ initial }: { initial: Matrix }) {
       }
     >
       <div className="overflow-x-auto scroll-thin">
-        <table className="dt w-full min-w-[760px]">
+        <table className="tbl w-full min-w-[760px]">
           <thead>
             <tr>
               <th>Fitur</th>
@@ -47,7 +46,7 @@ export function AccessMatrix({ initial }: { initial: Matrix }) {
           <tbody>
             {modules.map((mod) => (
               <Fragment key={mod}>
-                <tr><td colSpan={5} className="!bg-surface-2 !py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">{mod}</td></tr>
+                <tr><td colSpan={5} className="!bg-plate-2 !py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">{mod}</td></tr>
                 {PERMS.filter((p) => p.modul === mod).map((p) => (
                   <tr key={p.key}>
                     <td><div className="text-[13px]">{p.label}</div><div className="font-mono text-[10.5px] text-ink-3">{p.key}</div></td>
@@ -63,9 +62,9 @@ export function AccessMatrix({ initial }: { initial: Matrix }) {
                             aria-label={`${p.label} untuk ${ROLE_META[r].label}`}
                             onClick={() => toggle(r, p.key)}
                             disabled={locked}
-                            className={cn("relative inline-flex h-6 w-11 items-center rounded-full transition", on ? "bg-pill" : "bg-surface-3", locked && "opacity-60")}
+                            className={cn("relative inline-flex h-6 w-11 items-center transition", on ? "bg-ink" : "bg-plate-3", locked && "opacity-60")}
                           >
-                            <span className={cn("absolute h-5 w-5 rounded-full bg-[var(--surface)] shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
+                            <span className={cn("absolute h-5 w-5 bg-[var(--surface)] shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
                             {locked && <Lock className="absolute -right-5 h-3 w-3 text-ink-3" />}
                           </button>
                         </td>

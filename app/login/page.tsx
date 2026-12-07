@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { demoLoginAllowed, googleAuthEnabled } from "@/lib/auth";
 import { ROLES, ROLE_META } from "@/lib/rbac";
 import { Logo } from "@/components/shell/Logo";
-import { YardMap } from "@/components/YardMap";
 import { LoginError } from "./LoginError";
 
 export const metadata = { title: "Masuk" };
@@ -11,13 +10,13 @@ export default function LoginPage() {
   const google = googleAuthEnabled();
   const demo = demoLoginAllowed();
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
-      <div className="relative hidden overflow-hidden lg:block" data-theme="dark" style={{ background: "#0b100c" }}>
-        <div className="absolute inset-0 opacity-90"><YardMap variant="hero" /></div>
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b100c] via-[#0b100c]/70 to-transparent p-12 pt-40 text-[#eef2ea]">
-          <div className="font-mono text-[11px] tracking-[0.2em] text-[#ebc776]">PT MERANTI NUSA BAHARI · YARD OS</div>
-          <h1 className="mt-3 max-w-lg text-[40px] font-semibold leading-[1.05] tracking-[-0.03em]">Estimasi, harga & client galangan dalam satu sistem.</h1>
-          <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#a8b2a5]">Terhubung langsung ke Kalkulator HPP, Staff Workspace, Accurate Live dan Smart Client Scoring. Setiap level hanya melihat data yang menjadi haknya.</p>
+    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <div className="relative hidden overflow-hidden border-r border-rule-2 lg:block" data-theme="dark" style={{ background: "var(--paper)", color: "var(--ink)" }}>
+        <LinesPlan />
+        <div className="absolute inset-x-0 bottom-0 p-12">
+          <div className="mono text-[11px] uppercase tracking-[0.22em] text-accent">PT Meranti Nusa Bahari · Lembar Lofting</div>
+          <h1 className="display mt-3 max-w-xl text-[64px] uppercase">Satu acuan harga untuk seluruh galangan.</h1>
+          <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-2">Estimasi, HPP, dan harga jual — dihitung dari Kalkulator HPP, consumable langsung dari Accurate. Setiap level hanya melihat bagian yang menjadi wewenangnya.</p>
         </div>
       </div>
       <div className="flex items-center justify-center p-6">
@@ -25,29 +24,28 @@ export default function LoginPage() {
           <div className="mb-10 flex items-center gap-3">
             <Logo size={44} />
             <div>
-              <div className="text-[17px] font-semibold tracking-tight">MNB Yard OS</div>
-              <div className="text-[12px] text-ink-3">Masuk untuk melanjutkan</div>
+              <div className="display text-[26px] uppercase leading-none">MNB Yard OS</div>
+              <div className="mono mt-1 text-[10.5px] uppercase tracking-[0.16em] text-ink-3">Masuk untuk melanjutkan</div>
             </div>
           </div>
-          <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.02em]">Selamat datang kembali</h2>
-          <p className="mt-2 text-[14px] text-ink-2">Gunakan akun Google yang sudah didaftarkan Superadmin di Control Panel.</p>
+          <p className="text-[14px] text-ink-2">Gunakan akun Google yang sudah didaftarkan Superadmin di Control Panel.</p>
           <Suspense><LoginError /></Suspense>
           {google ? (
-            <a href="/api/auth/google" className="btn btn-primary mt-8 h-12 w-full !text-[15px]">
+            <a href="/api/auth/google" className="btn btn-ink mt-6 h-12 w-full !text-[15px]">
               <GoogleIcon /> Masuk dengan Google
             </a>
           ) : (
-            <div className="mt-8 rounded-2xl border border-dashed border-line-2 p-4 text-[13px] text-ink-2">
-              Login Google belum dipasang. Isi <code className="font-mono text-[12px]">AUTH_GOOGLE_ID</code>, <code className="font-mono text-[12px]">AUTH_GOOGLE_SECRET</code> dan <code className="font-mono text-[12px]">AUTH_SECRET</code> di environment.
+            <div className="mt-6 border border-dashed border-rule-2 p-4 text-[13px] text-ink-2">
+              Login Google belum dipasang. Isi <code className="mono text-[12px]">AUTH_GOOGLE_ID</code>, <code className="mono text-[12px]">AUTH_GOOGLE_SECRET</code> dan <code className="mono text-[12px]">AUTH_SECRET</code> di environment.
             </div>
           )}
           {demo && (
             <div className="mt-8">
-              <div className="block-no mb-3">MODE DEMO · COBA SEBAGAI</div>
+              <div className="dim mb-3">Mode demo · coba sebagai</div>
               <form action="/api/auth/demo" method="post" className="grid grid-cols-2 gap-2">
                 {ROLES.map((r) => (
-                  <button key={r} name="role" value={r} className="tile !rounded-2xl p-3 text-left transition hover:-translate-y-0.5">
-                    <span className="mb-2 block h-2 w-8 rounded-full" style={{ background: ROLE_META[r].color }} />
+                  <button key={r} name="role" value={r} className="plate p-3 text-left transition-colors hover:bg-plate-2">
+                    <span className="mb-2 block h-1 w-8" style={{ background: ROLE_META[r].color }} />
                     <span className="block text-[13.5px] font-semibold">{ROLE_META[r].label}</span>
                     <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-3">{ROLE_META[r].desc}</span>
                   </button>
@@ -59,6 +57,39 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Gambar rencana garis (lines plan): sheer, buttock & waterline — dibuat dengan SVG murni. */
+function LinesPlan() {
+  const stations = Array.from({ length: 21 }, (_, i) => i);
+  return (
+    <svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <g fill="none" stroke="var(--ink)" strokeOpacity={0.22} strokeWidth={1}>
+        {stations.map((i) => (
+          <line key={i} x1={60 + i * 34} x2={60 + i * 34} y1={70} y2={300} strokeOpacity={i % 5 === 0 ? 0.4 : 0.16} />
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M60 ${300 - i * 38}C260 ${300 - i * 38 - 8} 520 ${300 - i * 38 - 6} 740 ${262 - i * 28}`} strokeOpacity={0.3} />
+        ))}
+      </g>
+      <path d="M60 128C220 118 520 118 740 150L700 292C560 306 260 306 96 296Z" fill="var(--accent)" fillOpacity={0.06} stroke="var(--ink)" strokeWidth={1.8} />
+      <path d="M60 128L96 296M740 150L700 292" stroke="var(--ink)" strokeWidth={1.4} />
+      <g fill="none" stroke="var(--accent)" strokeWidth={1.4}>
+        <path d="M60 128C220 118 520 118 740 150" />
+        <path d="M80 212C260 202 520 204 722 222" strokeDasharray="6 5" />
+      </g>
+      <g fill="none" stroke="var(--ink)" strokeOpacity={0.5}>
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <path key={i} d={`M${130 + i * 86} 300C${130 + i * 86 - 40} 250 ${130 + i * 86 - 30} 190 ${130 + i * 86} 124`} />
+        ))}
+      </g>
+      <g className="mono" fontSize={9} fill="var(--ink-3)" letterSpacing={1.5}>
+        <text x={60} y={332}>AP</text><text x={404} y={332}>⌀ MIDSHIP</text><text x={724} y={332}>FP</text>
+        <text x={742} y={214}>WL 1</text><text x={742} y={158}>SHEER</text>
+      </g>
+      <path d="M60 320H740M60 314v12M740 314v12" stroke="var(--ink-3)" strokeWidth={1} fill="none" />
+    </svg>
   );
 }
 

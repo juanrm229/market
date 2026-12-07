@@ -5,48 +5,29 @@ import type { Cell } from "./parse";
 import type { ApiNamedRange, ApiSheet } from "./hpp/workbook.ts";
 
 /* Registry 4 spreadsheet. ID diambil dari env agar tidak ter-commit ke repo publik. */
-export const SOURCES: Record<
-  SourceKey,
-  { name: string; short: string; role: string; env: string; sheets: string[]; color: string }
-> = {
+export const SOURCES: Record<SourceKey, { name: string; short: string; role: string; env: string; sheets: string[]; color: string }> = {
   hpp: {
     name: "Kalkulator HPP — Rincian Pekerjaan",
     short: "Kalkulator HPP",
-    role: "Master HPP, harga jual acuan, register harga pasar & periode terbit",
+    role: "Induk rumus HPP: parameter, tarif, norma, resep tiap pekerjaan, harga pasar & model workload",
     env: "SHEET_HPP_ID",
-    sheets: ["DATABASE HPP", "HARGA GALANGAN KALTIM", "TERBIT_REGISTER"],
-    color: "var(--c-hpp)",
-  },
-  staff: {
-    name: "MNB — Staff Workspace",
-    short: "Staff Workspace",
-    role: "Harga terbit, model estimasi volume (W3), arsip estimasi",
-    env: "SHEET_STAFF_ID",
-    sheets: ["DB_HARGA", "W3 DATA WORKLOAD", "ARSIP ESTIMASI"],
-    color: "var(--c-staff)",
+    sheets: ["DB_HARGA", "DB_DETAIL", "PARAMETER", "02 PARAMETER", "HARGA MATERIAL"],
+    color: "var(--s7)",
   },
   accurate: {
     name: "Accurate Live — Harga Material",
     short: "Accurate Live",
-    role: "Harga beli material dari faktur Accurate, riwayat, stok gudang",
+    role: "Daftar harga beli material (sumber harga jual material); cadangan bila API Accurate belum dipasang",
     env: "SHEET_ACCURATE_ID",
-    sheets: ["HARGA AKTUAL", "RIWAYAT HARGA", "STOK GUDANG"],
-    color: "var(--c-accurate)",
-  },
-  scoring: {
-    name: "Smart Client Scoring",
-    short: "Client Scoring",
-    role: "Data project, skor & level client, segmen RFM, pipeline docking",
-    env: "SHEET_SCORING_ID",
-    sheets: ["DATA PROJECT", "CLIENT SCORING"],
-    color: "var(--c-scoring)",
+    sheets: ["HARGA AKTUAL"],
+    color: "var(--s2)",
   },
   panel: {
     name: "MNB Control Panel",
     short: "Control Panel",
-    role: "Pengguna & level, matriks akses, persetujuan harga, log aktivitas",
+    role: "Pengguna & level, parameter aktif, override consumable, periode & harga terbit, harga Accurate, log",
     env: "SHEET_PANEL_ID",
-    sheets: ["PENGGUNA", "AKSES", "PERSETUJUAN", "LOG AKTIVITAS"],
+    sheets: ["PENGGUNA", "AKSES", "PARAMETER", "RESOURCE", "PERIODE", "HARGA TERBIT", "ACCURATE", "LOG AKTIVITAS"],
     color: "var(--s5)",
   },
 };

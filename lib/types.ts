@@ -1,6 +1,6 @@
 /* Domain types — satu bahasa untuk ke-4 spreadsheet. */
 
-export type SourceKey = "hpp" | "staff" | "accurate" | "scoring" | "panel";
+export type SourceKey = "hpp" | "accurate" | "panel";
 
 export interface SourceStatus {
   key: SourceKey;

@@ -15,8 +15,9 @@ export interface ParamDef {
   kind: "number" | "percent" | "date";
   base: number;
   baseline: number | null;
-  source: "PARAMETER" | "02 PARAMETER";
-  cell: { sheet: string; r: number; c: number };
+  source: "PARAMETER" | "02 PARAMETER" | "SITUS";
+  /** null = parameter situs (tidak ada sel di Kalkulator HPP). */
+  cell: { sheet: string; r: number; c: number } | null;
 }
 
 export interface ResourceDef {
@@ -99,6 +100,8 @@ export interface AccuratePrice {
   date: number | null; // serial tanggal Sheets
   vendor: string;
   source: string;
+  name?: string; // nama barang di Accurate
+  unit?: string; // satuan di faktur
 }
 export type AccurateMap = Record<string, AccuratePrice>; // kunci: kode/nama (lowercase)
 
@@ -336,7 +339,7 @@ export function applyOverrides(wb: Workbook, params: ParamDef[], ov: Overrides, 
   const byKey = new Map(params.map((p) => [p.key, p]));
   for (const [k, v] of Object.entries(ov.params)) {
     const d = byKey.get(k);
-    if (d && Number.isFinite(v)) wb.setOverride(d.cell.sheet, d.cell.r, d.cell.c, v);
+    if (d?.cell && Number.isFinite(v)) wb.setOverride(d.cell.sheet, d.cell.r, d.cell.c, v);
   }
   const sh = wb.sheet(HM);
   if (sh) {
@@ -379,6 +382,7 @@ export interface Snapshot {
 export function snapshot(wb: Workbook, params: ParamDef[]): Snapshot {
   const eff: Record<string, number> = {};
   for (const p of params) {
+    if (!p.cell) continue;
     const v = wb.cell(p.cell.sheet, p.cell.r, p.cell.c);
     if (typeof v === "number") eff[p.key] = v;
   }

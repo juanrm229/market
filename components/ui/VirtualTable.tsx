@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { Icon } from "@/components/icons/Icon";
 import { cn } from "@/lib/cn";
 
 export interface Column<T> {
@@ -42,9 +42,9 @@ export function VirtualTable<T>({
   const template = columns.map((c) => c.width).join(" ");
 
   return (
-    <div ref={parentRef} className="scroll-thin overflow-auto rounded-xl border border-line" style={{ height: Math.min(height, 48 + Math.max(1, sorted.length) * rowHeight) }}>
+    <div ref={parentRef} className="scroll-thin overflow-auto border border-rule-2 bg-plate" style={{ height: Math.min(height, 48 + Math.max(1, sorted.length) * rowHeight) }}>
       <div style={{ minWidth }}>
-        <div role="row" className="sticky top-0 z-10 grid border-b border-line bg-surface" style={{ gridTemplateColumns: template }}>
+        <div role="row" className="sticky top-0 z-10 grid border-b border-rule-2 bg-plate-2" style={{ gridTemplateColumns: template }}>
           {columns.map((c) => {
             const active = sort?.key === c.key;
             return (
@@ -54,14 +54,14 @@ export function VirtualTable<T>({
                 disabled={!c.sort}
                 onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: "desc" }))}
                 className={cn(
-                  "flex items-center gap-1 px-3 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-3 disabled:cursor-default",
+                  "flex items-center gap-1 px-3 py-2.5 mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-3 disabled:cursor-default",
                   c.align === "right" && "justify-end text-right",
                   c.sort && "hover:text-ink",
                   active && "text-ink",
                 )}
               >
                 {c.header}
-                {c.sort && (active ? sort!.dir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" /> : <ChevronsUpDown className="h-3 w-3 opacity-40" />)}
+                {c.sort && (active ? <Icon name={sort!.dir === "asc" ? "arrow-up" : "arrow-down"} size={12} /> : <Icon name="chevron-down" size={12} className="opacity-40" />)}
               </button>
             );
           })}
@@ -75,7 +75,7 @@ export function VirtualTable<T>({
                 key={rowKey(r)}
                 role="row"
                 onClick={onRowClick ? () => onRowClick(r) : undefined}
-                className={cn("absolute left-0 grid w-full items-center border-b border-line text-[13px] transition-colors hover:bg-surface-2", onRowClick && "cursor-pointer")}
+                className={cn("absolute left-0 grid w-full items-center border-b border-rule text-[13px] transition-colors hover:bg-plate-2", onRowClick && "cursor-pointer")}
                 style={{ gridTemplateColumns: template, height: rowHeight, transform: `translateY(${vi.start}px)` }}
               >
                 {columns.map((c) => (
@@ -103,8 +103,8 @@ export function Chips<T extends string>({ value, options, onChange }: { value: T
           type="button"
           onClick={() => onChange(o.v)}
           className={cn(
-            "rounded-full border px-3 py-1 text-[12px] transition",
-            value === o.v ? "border-transparent bg-accent font-medium text-accent-ink" : "border-line-2 text-ink-2 hover:text-ink",
+            "border px-3 py-1 text-[12px] transition",
+            value === o.v ? "border-ink bg-ink font-medium text-paper" : "border-rule-2 text-ink-2 hover:text-ink",
           )}
         >
           {o.label}

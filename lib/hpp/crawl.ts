@@ -3,6 +3,8 @@
 import { Workbook, type ApiNamedRange, type ApiSheet } from "./workbook.ts";
 
 export const START_SHEETS = ["DB_HARGA", "DB_DETAIL", "PARAMETER", "02 PARAMETER", "HARGA MATERIAL"];
+/** Dimuat bila ada (model workload untuk halaman Estimasi). */
+export const OPTIONAL_SHEETS = ["W3 DATA WORKLOAD"];
 /** Batasi kolom untuk sheet besar agar unduhan ringan. */
 export const SHEET_CAPS: Record<string, string> = { DB_DETAIL: "A:Q", "CORE ACC": "A:N" };
 /** Tidak pernah dimuat walau dirujuk (sumber IMPORTRANGE / sangat besar & tidak ikut hitung). */
@@ -31,7 +33,7 @@ export async function crawlWorkbook(meta: Meta, fetchSheet: (title: string) => P
   const wb = new Workbook();
   const loaded = new Set<string>();
   const order: string[] = [];
-  let wave = START_SHEETS.map((n) => titles.get(n.toLowerCase())!);
+  let wave = [...START_SHEETS, ...OPTIONAL_SHEETS].filter((n) => titles.has(n.toLowerCase())).map((n) => titles.get(n.toLowerCase())!);
   while (wave.length) {
     const fresh = wave.filter((n) => !loaded.has(n.toLowerCase()));
     fresh.forEach((n) => {

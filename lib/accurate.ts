@@ -240,7 +240,7 @@ export async function fetchLatestPrices(refs: string[], cfg: AccurateConfig, opt
     for (const { l } of flat) {
       for (const key of [l.kode.toLowerCase(), l.nama.toLowerCase()]) {
         if (key && want.has(key) && !prices[key]) {
-          prices[key] = { price: l.harga, date: l.tanggal, vendor: l.vendor, source: `Accurate API · ${l.nomor}` };
+          prices[key] = { price: l.harga, date: l.tanggal, vendor: l.vendor, source: `Accurate API · ${l.nomor}`, name: l.nama, unit: l.satuan };
         }
       }
     }
