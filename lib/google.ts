@@ -2,6 +2,7 @@ import "server-only";
 import { JWT } from "google-auth-library";
 import type { SourceKey } from "./types";
 import type { Cell } from "./parse";
+import type { ApiNamedRange, ApiSheet } from "./hpp/workbook.ts";
 
 /* Registry 4 spreadsheet. ID diambil dari env agar tidak ter-commit ke repo publik. */
 export const SOURCES: Record<
@@ -123,4 +124,39 @@ export async function appendRows(key: SourceKey, range: string, rows: Cell[][]) 
     data: { values: rows },
   });
   return res.data.updates;
+}
+
+/** Metadata workbook: daftar sheet + named range (ringan). */
+export async function sheetsMeta(key: SourceKey) {
+  const c = auth();
+  const id = sheetId(key);
+  if (!c || !id) throw new Error(`Sumber ${key} belum dikonfigurasi`);
+  const qs = new URLSearchParams({ fields: "sheets.properties(sheetId,title,gridProperties(rowCount,columnCount)),namedRanges" });
+  const res = await c.request<{
+    sheets: { properties: { sheetId: number; title: string; gridProperties?: { rowCount: number; columnCount: number } } }[];
+    namedRanges?: ApiNamedRange[];
+  }>({ url: `${API}/${id}?${qs}`, timeout: 60_000 });
+  return res.data;
+}
+
+/** Grid sel (rumus + nilai hasil) untuk satu range / satu sheet utuh. */
+export async function sheetsGrid(key: SourceKey, range: string): Promise<ApiSheet[]> {
+  const c = auth();
+  const id = sheetId(key);
+  if (!c || !id) throw new Error(`Sumber ${key} belum dikonfigurasi`);
+  const qs = new URLSearchParams({
+    includeGridData: "true",
+    fields: "sheets(properties(sheetId,title),data(startRow,startColumn,rowData(values(userEnteredValue(formulaValue),effectiveValue))))",
+  });
+  qs.append("ranges", range);
+  const res = await c.request<{ sheets: ApiSheet[] }>({ url: `${API}/${id}?${qs}`, timeout: 120_000 });
+  return res.data.sheets ?? [];
+}
+
+/** Kosongkan isi range (header baris 1 tetap bila range dimulai dari baris 2). */
+export async function clearValues(key: SourceKey, range: string) {
+  const c = auth();
+  const id = sheetId(key);
+  if (!c || !id) throw new Error(`Sumber ${key} belum dikonfigurasi`);
+  await c.request({ url: `${API}/${id}/values/${encodeURIComponent(range)}:clear`, method: "POST", data: {} });
 }
